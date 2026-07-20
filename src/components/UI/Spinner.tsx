@@ -1,7 +1,11 @@
 import React from 'react';
 
-export const Spinner: React.FC = () => (
-  <div className="flex justify-center items-center py-8">
-    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-  </div>
-);
+export const Spinner: React.FC = () => {
+  return (
+    <div className="spinner-container">
+      <div className="spinner-element animate-spin"></div>
+    </div>
+  );
+};
+
+export default Spinner;
