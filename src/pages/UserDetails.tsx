@@ -1,72 +1,83 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import { ArrowLeft, User, Mail, Phone, Shield, Loader2, AlertCircle } from 'lucide-react';
 
-interface UserDetail {
+interface UserData {
   id: string;
   name: string;
   email: string;
-  phone: string;
-  avatar: string;
-  role: string;
-  address: {
-    street: string;
-    city: string;
-    zipcode: string;
-    country: string;
-  };
+  phone?: string;
+  avatar?: string;
+  role?: string;
 }
 
-export const UserDetails: React.FC = () => {
+export const UserDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [user, setUser] = useState<UserDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchUserDetail = async () => {
+    const fetchSingleUser = async () => {
+      if (!id) return;
+      setLoading(true);
+      setError(null);
+
       try {
-        setLoading(true);
-        setError(null);
-        
         const response = await fetch(`https://api.escuelajs.co/api/v1/users/${id}`);
-        if (!response.ok) throw new Error('User profile record could not be found.');
+        if (!response.ok) {
+          throw new Error('User record not found on server.');
+        }
         const data = await response.json();
 
-        setUser({
+        setUserData({
           id: data.id.toString(),
           name: data.name || 'Anonymous User',
           email: data.email || 'N/A',
-          phone: '+1 (555) 014-7892', // Inject default profile phone placeholder mapping
-          avatar: data.avatar && data.avatar.includes('http') ? data.avatar : 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=250&h=250&fit=crop&crop=face',
-          role: data.role || 'User',
-          address: {
-            street: '742 Evergreen Terrace',
-            city: 'Springfield',
-            zipcode: '62704',
-            country: 'United States'
-          }
+          phone: data.phone || '+1 (555) 019-2834',
+          avatar: data.avatar?.includes('http')
+            ? data.avatar
+            : 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
+          role: data.role || 'Customer',
         });
       } catch (err: any) {
-        setError(err.message || 'Operational failure accessing profile index.');
+        setError(err.message || 'Unable to load user details.');
       } finally {
         setLoading(false);
       }
     };
 
-    if (id) fetchUserDetail();
+    fetchSingleUser();
   }, [id]);
 
   if (loading) {
-    return <div className="py-20 text-center text-sm font-medium text-slate-400">Retrieving operational profile specification...</div>;
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[400px] space-y-3">
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        <p className="text-sm text-slate-500 font-medium">Fetching user profile...</p>
+      </div>
+    );
   }
 
-  if (error || !user) {
+  if (error || !userData) {
     return (
-      <div className="max-w-md mx-auto text-center py-12 space-y-4">
-        <div className="text-red-500 font-medium text-sm">{error || 'User not found'}</div>
-        <button onClick={() => navigate('/users')} className="px-4 py-2 text-xs font-semibold rounded-lg bg-slate-200 text-slate-700 hover:bg-slate-300 transition-all cursor-pointer">
-          Return to Directory
+      <div className="max-w-md mx-auto my-12 p-8 bg-white border border-slate-200 rounded-2xl shadow-sm text-center space-y-4">
+        <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-500 mx-auto flex items-center justify-center">
+          <AlertCircle className="w-6 h-6" />
+        </div>
+        <div className="space-y-1">
+          <h3 className="text-lg font-bold text-slate-900">User Record Details Unavailable</h3>
+          <p className="text-sm text-slate-500">
+            {error || 'The requested user profile could not be located.'}
+          </p>
+        </div>
+        <button
+          onClick={() => navigate('/users')}
+          className="inline-flex items-center space-x-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-medium transition-colors shadow-xs"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Return to Directory</span>
         </button>
       </div>
     );
@@ -74,47 +85,77 @@ export const UserDetails: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6">
+      {/* Top Header / Back link */}
       <div className="flex items-center justify-between">
-        <Link to="/users" className="text-sm font-semibold text-slate-600 hover:text-indigo-600 transition-colors">
-          &larr; Back to Directory
+        <Link
+          to="/users"
+          className="inline-flex items-center space-x-2 text-sm font-medium text-slate-600 hover:text-indigo-600 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to Directory</span>
         </Link>
-        <span className="text-xs font-mono text-slate-400 bg-slate-100 px-2.5 py-1 rounded-md">UID: {user.id}</span>
+        <span className="text-xs font-mono bg-slate-100 text-slate-600 px-3 py-1 rounded-full border border-slate-200">
+          ID: #{userData.id}
+        </span>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-xl shadow-sm overflow-hidden">
-        <div className="h-32 bg-gradient-to-r from-indigo-500 to-purple-600 w-full" />
-        
-        <div className="px-8 pb-6 relative flex flex-col sm:flex-row sm:items-end sm:space-x-6 -mt-16">
-          <div className="w-32 h-32 rounded-full overflow-hidden border-4 border-white shadow-md bg-slate-100 flex-shrink-0">
-            <img src={user.avatar} alt={user.name} className="w-full h-full object-cover" />
-          </div>
-          <div className="mt-4 sm:mt-0 pb-2 space-y-1">
-            <h1 className="text-2xl font-bold text-slate-900 tracking-tight">{user.name}</h1>
-            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 capitalize">
-              {user.role}
-            </span>
-          </div>
-        </div>
+      {/* Main Profile Card */}
+      <div className="bg-white border border-slate-200/80 rounded-2xl shadow-sm overflow-hidden">
+        {/* Banner */}
+        <div className="h-32 bg-gradient-to-r from-indigo-500 via-purple-500 to-indigo-600" />
 
-        <div className="border-t border-slate-100 p-8 divide-y divide-slate-100 text-sm">
-          <div className="py-4 flex flex-col sm:flex-row justify-between first:pt-0">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 sm:w-1/3">Full Identity Name</span>
-            <span className="font-semibold text-slate-800 sm:w-2/3">{user.name}</span>
+        {/* Profile Content */}
+        <div className="px-6 pb-6 relative">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between -mt-16 mb-6 gap-4">
+            <img
+              src={userData.avatar}
+              alt={userData.name}
+              className="w-28 h-28 rounded-2xl object-cover border-4 border-white shadow-md bg-white"
+            />
+            <div className="sm:mb-2">
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Active Account
+              </span>
+            </div>
           </div>
-          <div className="py-4 flex flex-col sm:flex-row justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 sm:w-1/3">Email Address</span>
-            <span className="font-mono text-slate-600 sm:w-2/3">{user.email}</span>
+
+          <div className="space-y-1 mb-6">
+            <h1 className="text-2xl font-bold text-slate-900">{userData.name}</h1>
+            <p className="text-sm text-slate-500">{userData.email}</p>
           </div>
-          <div className="py-4 flex flex-col sm:flex-row justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 sm:w-1/3">Phone Vector</span>
-            <span className="text-slate-700 sm:w-2/3">{user.phone}</span>
-          </div>
-          <div className="py-4 flex flex-col sm:flex-row justify-between last:pb-0">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-400 sm:w-1/3">Physical Address</span>
-            <div className="text-slate-700 sm:w-2/3 space-y-0.5">
-              <p className="font-medium text-slate-800">{user.address.street}</p>
-              <p className="text-slate-500">{user.address.city}, {user.address.zipcode}</p>
-              <p className="text-xs text-slate-400 font-semibold uppercase tracking-wide mt-1">{user.address.country}</p>
+
+          {/* User Information Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start space-x-3">
+              <User className="w-5 h-5 text-indigo-500 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">Full Name</p>
+                <p className="text-sm font-medium text-slate-800">{userData.name}</p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start space-x-3">
+              <Mail className="w-5 h-5 text-purple-500 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">Email Address</p>
+                <p className="text-sm font-medium text-slate-800">{userData.email}</p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start space-x-3">
+              <Phone className="w-5 h-5 text-emerald-500 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">Phone Number</p>
+                <p className="text-sm font-medium text-slate-800">{userData.phone}</p>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-100 flex items-start space-x-3">
+              <Shield className="w-5 h-5 text-amber-500 mt-0.5" />
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-400">Account Role</p>
+                <p className="text-sm font-medium text-slate-800 capitalize">{userData.role}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -123,4 +164,4 @@ export const UserDetails: React.FC = () => {
   );
 };
 
-export default UserDetails;
+export default UserDetail;

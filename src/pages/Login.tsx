@@ -33,9 +33,9 @@ export const Login: React.FC<LoginProps> = ({ setUser }) => {
         
         <div className="text-center space-y-1">
           <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-indigo-600 text-white text-xl font-black mb-2 shadow-sm">
-            C
+            D
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Sign in to your console</h2>
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">Sign in to your dashboard</h2>
           <p className="text-sm text-slate-500">Enter administration operational credentials</p>
         </div>
 
