@@ -1,9 +1,11 @@
 export interface User {
-  id: string;
-  name: string;
+id: number;
+  name?: string;
+  fullName?: string;
+  username?: string;
   email: string;
   phone?: string;
-  address?: string;
+  avatar?: string;
 }
 
 export interface AuthState {

@@ -16,13 +16,13 @@ export const UserForm: React.FC<UserFormProps> = ({
 }) => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('+1 (555) 019-2834');
+  const [phone, setPhone] = useState('');
 
   useEffect(() => {
     if (initialData) {
       setName(initialData.name || '');
       setEmail(initialData.email || '');
-      setPhone(initialData.phone || '+1 (555) 019-2834');
+      setPhone(initialData.phone || '');
     }
   }, [initialData]);
 

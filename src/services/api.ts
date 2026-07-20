@@ -3,13 +3,14 @@ import { storage } from '../utils/storage';
 
 const API_BASE_URL = 'https://api.freeapi.app/api/v1';
 
-const api = axios.create({
+export const api = axios.create({
   baseURL: API_BASE_URL,
-  headers: {
-    'Content-Type': 'application/json',
-  },
 });
 
+// Make sure 'export' is written before const getUserById!
+export const getUserById = (id: number) => {
+  return api.get(`/users/${id}`);
+};
 api.interceptors.request.use((config) => {
   const token = storage.getToken();
   if (token && config.headers) {
@@ -124,6 +125,7 @@ export const userService = {
       };
     }
   },
+  
 
   createUser: async (userData: any) => {
     return {

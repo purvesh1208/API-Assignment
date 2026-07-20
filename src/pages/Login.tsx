@@ -6,7 +6,7 @@ interface LoginProps {
 }
 
 export const Login: React.FC<LoginProps> = ({ setUser }) => {
-  const [email, setEmail] = useState('purveshn@email.com');
+  const [email, setEmail] = useState('nemadepurvesh12@gmail.com');
   const [password, setPassword] = useState('***');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();

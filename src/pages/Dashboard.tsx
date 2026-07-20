@@ -43,7 +43,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ user }) => {
             <Mail size={16} />
             <span>Email Address</span>
           </div>
-          <div className="panel-row-value">{user?.email || 'purveshn@email.com'}</div>
+          <div className="panel-row-value">{user?.email || 'nemadepurvesh12@gmail.com'}</div>
         </div>
 
         <div className="panel-row">
